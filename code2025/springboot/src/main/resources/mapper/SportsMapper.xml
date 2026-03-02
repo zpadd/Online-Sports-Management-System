@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.SportsMapper">
+    <!-- 定义 resultMap -->
+    <resultMap id="SportsResultMap" type="com.example.entity.Sports">
+        <!-- 主键映射 -->
+        <id property="sportsId" column="Sports_id"/>
+        <!-- 普通字段映射 -->
+        <result property="sportsName" column="Sports_name"/>
+        <result property="sportsKinds" column="Sports_kinds"/>
+        <result property="sportsLocation" column="Sports_location"/>
+        <result property="sportsTime" column="Sports_time"/>
+        <result property="sportsPeonum" column="Sports_peonum"/>
+        <result property="sportsPeonumI" column="Sports_peonumI"/>
+        <result property="sportsLimit" column="Sports_limit"/>
+        <result property="sportsContent" column="Sports_content"/>
+        <result property="sportsPhoto" column="Sports_photo"/>
+        <result property="refereeName" column="Referee_name"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="SportsResultMap">
+        SELECT * FROM `sports`
+        <where>
+            <!-- 赛事名称模糊查询 -->
+            <if test="sportsName != null and sportsName != ''">
+                Sports_name LIKE CONCAT('%', #{sportsName}, '%')
+            </if>
+            <!-- 赛事类型精确查询 -->
+            <if test="sportsKinds != null and sportsKinds != ''">
+                AND Sports_kinds = #{sportsKinds}
+            </if>
+            <!-- 赛事地点模糊查询 -->
+            <if test="sportsLocation != null and sportsLocation != ''">
+                AND Sports_location LIKE CONCAT('%', #{sportsLocation}, '%')
+            </if>
+            <!-- 参赛人数范围查询 -->
+            <if test="sportsPeonum != null">
+                AND Sports_peonum BETWEEN #{sportsPeonum.min} AND #{sportsPeonum.max}
+            </if>
+        </where>
+        <!-- 按照比赛时间与当前时间的关系进行排序 -->
+        ORDER BY
+        <!-- 未开始的比赛（开始时间晚于当前时间） -->
+        CASE
+        WHEN STR_TO_DATE(SUBSTRING_INDEX(Sports_time, ' - ', 1), '%Y-%m-%d %H:%i:%s') > NOW()
+        THEN 0
+        <!-- 正在进行的比赛（当前时间在比赛时间范围内） -->
+        WHEN NOW() BETWEEN STR_TO_DATE(SUBSTRING_INDEX(Sports_time, ' - ', 1), '%Y-%m-%d %H:%i:%s')
+        AND STR_TO_DATE(SUBSTRING_INDEX(Sports_time, ' - ', -1), '%Y-%m-%d %H:%i:%s')
+        THEN 1
+        <!-- 已结束的比赛（结束时间早于当前时间） -->
+        ELSE 2
+        END,
+        <!-- 如果是同一类情况，再按开始时间倒序排列 -->
+        STR_TO_DATE(SUBSTRING_INDEX(Sports_time, ' - ', 1), '%Y-%m-%d %H:%i:%s') DESC
+    </select>
+
+    <!-- 插入新赛事 -->
+    <insert id="insert" parameterType="com.example.entity.Sports">
+        INSERT INTO `sports`
+        (Sports_name, Sports_kinds, Sports_location, Sports_time,
+         Sports_peonum, Sports_limit, Sports_photo, Referee_name,Sports_content
+        )
+        VALUES
+            (#{sportsName}, #{sportsKinds}, #{sportsLocation}, #{sportsTime},
+             #{sportsPeonum}, #{sportsLimit}, #{sportsPhoto}, #{refereeName},
+             #{sportsContent}
+            )
+    </insert>
+
+    <!-- 根据ID更新赛事信息 -->
+    <update id="updateById" parameterType="com.example.entity.Sports">
+        UPDATE `sports`
+        SET
+            Sports_name = #{sportsName},
+            Sports_kinds = #{sportsKinds},
+            Sports_location = #{sportsLocation},
+            Sports_time = #{sportsTime},
+            Sports_peonum = #{sportsPeonum},
+            Sports_limit = #{sportsLimit},
+            Sports_photo = #{sportsPhoto},
+            Referee_name = #{refereeName},
+            Sports_content=#{sportsContent}
+        WHERE Sports_id = #{sportsId}
+    </update>
+
+</mapper>

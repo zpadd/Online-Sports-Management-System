@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.SportsReserveMapper">
+    <!-- 定义 resultMap -->
+    <resultMap id="SportsReserveResultMap" type="com.example.entity.SportsReserve">
+        <!-- 主键映射 -->
+        <id property="goalsId" column="goals_id"/>
+        <!-- 普通字段映射 -->
+        <result property="userId" column="user_id"/>
+        <result property="sportsId" column="sports_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="sportsName" column="sports_name"/>
+        <result property="sportsKinds" column="sports_kinds"/>
+        <result property="sportsLocation" column="sports_location"/>
+        <result property="reserveTime" column="reserve_time"/>
+        <result property="refereeName" column="referee_name"/>
+        <result property="rYoN" column="r_yon"/>
+    </resultMap>
+
+    <!-- 查询所有数据，支持条件查询 -->
+    <select id="selectAll" resultMap="SportsReserveResultMap">
+        SELECT * FROM sports_reserve
+        <where>
+            <!-- 检查 goalsId 不为 null 且不为空字符串 -->
+            <if test="goalsId != null and goalsId != ''">
+                goals_id LIKE CONCAT('%', #{goalsId}, '%')
+            </if>
+            <!-- 检查 userId 不为 null 且不为空字符串 -->
+            <if test="userId != null and userId != ''">
+                AND user_id LIKE CONCAT('%', #{userId}, '%')
+            </if>
+            <!-- 检查 sportsId 不为 null 且不为空字符串 -->
+            <if test="sportsId != null and sportsId != ''">
+                AND sports_id LIKE CONCAT('%', #{sportsId}, '%')
+            </if>
+            <!-- 检查 userName 不为 null 且不为空字符串 -->
+            <if test="userName != null and userName != ''">
+                AND user_name LIKE CONCAT('%', #{userName}, '%')
+            </if>
+            <!-- 检查 sportsName 不为 null 且不为空字符串 -->
+            <if test="sportsName != null and sportsName != ''">
+                AND sports_name LIKE CONCAT('%', #{sportsName}, '%')
+            </if>
+            <!-- 检查 sportsKinds 不为 null 且不为空字符串 -->
+            <if test="sportsKinds != null and sportsKinds != ''">
+                AND sports_kinds LIKE CONCAT('%', #{sportsKinds}, '%')
+            </if>
+            <!-- 检查 sportsLocation 不为 null 且不为空字符串 -->
+            <if test="sportsLocation != null and sportsLocation != ''">
+                AND sports_location LIKE CONCAT('%', #{sportsLocation}, '%')
+            </if>
+            <!-- 检查 refereeName 不为 null 且不为空字符串 -->
+            <if test="refereeName != null and refereeName != ''">
+                AND referee_name LIKE CONCAT('%', #{refereeName}, '%')
+            </if>
+            <!-- 检查 rYoN 不为 null 且不为空字符串 -->
+            <if test="rYoN != null and rYoN != ''">
+                AND r_yon LIKE CONCAT('%', #{rYoN}, '%')
+            </if>
+        </where>
+        ORDER BY goals_id DESC
+    </select>
+
+
+</mapper>

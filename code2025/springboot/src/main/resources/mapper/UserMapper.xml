@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.UserMapper">
+    <!-- 定义 resultMap -->
+    <resultMap id="UserResultMap" type="com.example.entity.User">
+        <!-- 主键映射 -->
+        <id property="userId" column="User_id"/>
+        <!-- 普通字段映射 -->
+        <result property="userName" column="User_name"/>
+        <result property="userAge" column="User_age"/>
+        <result property="userSex" column="User_sex"/>
+        <result property="userPassword" column="User_password"/>
+        <result property="userEmail" column="User_email"/>
+        <result property="userTel" column="User_tel"/>
+        <result property="userState" column="User_state"/>
+        <result property="userCreationdate" column="User_creationdate"/>
+        <result property="userLastadmindate" column="User_lastadmindate"/>
+        <result property="userMoney" column="User_money"/>
+        <result property="userProfile" column="User_profile"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="UserResultMap">
+        select * from `user`
+        <where>
+            <!-- 检查 User_id 不为 null 且不为空字符串 -->
+            <if test="userId != null and userId != ''">
+                User_id like concat('%', trim(#{userId}), '%')
+            </if>
+            <!-- 检查 User_name 不为 null 且不为空字符串 -->
+            <if test="userName != null and userName != '' ">
+                and User_name like concat('%', trim(#{userName}), '%')
+            </if>
+            <!-- 检查 ids 不为 null 且集合不为空 -->
+            <if test="ids != null and ids.toString().trim() != ''">
+                and User_id in
+                <foreach collection="ids.toString().split(',')" open="(" close=")" separator="," item="userId">
+                    #{userId}
+                </foreach>
+            </if>
+        </where>
+        order by User_id desc
+    </select>
+    <update id="update" parameterType="com.example.entity.User">
+        update user
+        set
+        user_id = #{userId},
+        user_name = #{userName},
+        user_age=#{userAge},
+        user_sex=#{userSex},
+        user_password = #{userPassword},
+        user_email = #{userEmail},
+        user_tel = #{userTel},
+        user_state = #{userState},
+        user_profile =
+        <choose>
+            <when test="userProfile == null or userProfile == ''">
+                'http://localhost:9999/files/download/默认头像.png'
+            </when>
+            <otherwise>
+                #{userProfile}
+            </otherwise>
+        </choose>
+        where user_id = #{userId}
+    </update>
+    <insert id="putID">
+        INSERT INTO `user`(user_id, user_name, user_password,  user_state,user_creationdate,user_profile)
+        VALUES (#{randomAccount}, #{username}, #{password}, '离线', NOW(),'http://localhost:9999/files/download/默认头像.png')
+    </insert>
+</mapper>

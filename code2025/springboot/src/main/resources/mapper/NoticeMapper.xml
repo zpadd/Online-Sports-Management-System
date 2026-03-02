@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.NoticeMapper">
+    <!-- 定义 resultMap -->
+    <resultMap id="NoticeResultMap" type="com.example.entity.Notice">
+        <!-- 主键映射 -->
+        <id property="id" column="id"/>
+        <!-- 普通字段映射 -->
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="time" column="time"/>
+    </resultMap>
+
+    <!-- 查询所有公告，支持条件查询 -->
+    <select id="selectAll" resultMap="NoticeResultMap">
+        SELECT * FROM `notice`
+        <where>
+            <!-- 检查 title 不为 null 且不为空字符串 -->
+            <if test="title != null and title != ''">
+                title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <!-- 检查 content 不为 null 且不为空字符串 -->
+            <if test="content != null and content != ''">
+                AND content LIKE CONCAT('%', #{content}, '%')
+            </if>
+            <!-- 检查 time 不为 null 且不为空字符串 -->
+            <if test="time != null and time != ''">
+                AND time = #{time}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <!-- 插入公告 -->
+    <insert id="insert" parameterType="com.example.entity.Notice">
+        INSERT INTO `notice` (title, content, time)
+        VALUES (#{title}, #{content}, #{time})
+    </insert>
+
+    <!-- 根据 ID 更新公告 -->
+    <update id="updateById" parameterType="com.example.entity.Notice">
+        UPDATE `notice`
+        SET
+            title = #{title},
+            content = #{content},
+            time = #{time}
+        WHERE id = #{id}
+    </update>
+    <update id="update" parameterType="com.example.entity.Notice">
+        update notice
+        set title = #{title},
+            content = #{content},
+            time = CURRENT_TIMESTAMP
+        where id = #{id}
+    </update>
+</mapper>

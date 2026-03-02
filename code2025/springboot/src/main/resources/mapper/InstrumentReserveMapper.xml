@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.InstrumentReserveMapper">
+    <!-- 定义 resultMap -->
+    <resultMap id="InstrumentReserveResultMap" type="com.example.entity.InstrumentReserve">
+        <!-- 主键映射 -->
+        <id property="id" column="id"/>
+        <!-- 普通字段映射 -->
+        <result property="userId" column="user_id"/>
+        <result property="instrumentId" column="instrument_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="instrumentName" column="instrument_name"/>
+        <result property="instrumentKinds" column="instrument_kinds"/>
+        <result property="instrumentLocation" column="instrument_location"/>
+        <result property="reserveTime" column="reserve_time"/>
+        <result property="replyName" column="reply_name"/>
+        <result property="rYoN" column="r_yon"/>
+    </resultMap>
+
+    <!-- 查询所有数据，支持条件查询 -->
+    <select id="selectAll" resultMap="InstrumentReserveResultMap">
+        SELECT * FROM instrument_reserve
+        <where>
+            <!-- 检查 id 不为 null 且不为空字符串 -->
+            <if test="id != null and id != ''">
+                id LIKE CONCAT('%', #{id}, '%')
+            </if>
+            <!-- 检查 userId 不为 null 且不为空字符串 -->
+            <if test="userId != null and userId != ''">
+                AND user_id LIKE CONCAT('%', #{userId}, '%')
+            </if>
+            <!-- 检查 instrumentId 不为 null 且不为空字符串 -->
+            <if test="instrumentId != null and instrumentId != ''">
+                AND instrument_id LIKE CONCAT('%', #{instrumentId}, '%')
+            </if>
+            <!-- 检查 userName 不为 null 且不为空字符串 -->
+            <if test="userName != null and userName != ''">
+                AND user_name LIKE CONCAT('%', #{userName}, '%')
+            </if>
+            <!-- 检查 instrumentName 不为 null 且不为空字符串 -->
+            <if test="instrumentName != null and instrumentName != ''">
+                AND instrument_name LIKE CONCAT('%', #{instrumentName}, '%')
+            </if>
+            <!-- 检查 instrumentKinds 不为 null 且不为空字符串 -->
+            <if test="instrumentKinds != null and instrumentKinds != ''">
+                AND instrument_kinds LIKE CONCAT('%', #{instrumentKinds}, '%')
+            </if>
+            <!-- 检查 instrumentLocation 不为 null 且不为空字符串 -->
+            <if test="instrumentLocation != null and instrumentLocation != ''">
+                AND instrument_location LIKE CONCAT('%', #{instrumentLocation}, '%')
+            </if>
+            <!-- 检查 replyName 不为 null 且不为空字符串 -->
+            <if test="replyName != null and replyName != ''">
+                AND reply_name LIKE CONCAT('%', #{replyName}, '%')
+            </if>
+            <!-- 检查 rYoN 不为 null 且不为空字符串 -->
+            <if test="rYoN != null and rYoN != ''">
+                AND r_yon LIKE CONCAT('%', #{rYoN}, '%')
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+</mapper>

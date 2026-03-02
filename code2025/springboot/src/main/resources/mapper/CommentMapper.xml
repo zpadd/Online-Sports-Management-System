@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.CommentMapper">
+
+    <!-- 定义 resultMap -->
+    <resultMap id="CommentResultMap" type="com.example.entity.Comment">
+        <!-- 主键映射 -->
+        <id property="postId" column="Post_id"/>
+        <!-- 普通字段映射 -->
+        <result property="title" column="Title"/>
+        <result property="content" column="Content"/>
+        <result property="userId" column="User_id"/>
+        <result property="userName" column="User_name"/>
+        <result property="createTime" column="CreateTime"/>
+        <result property="lastEditTime" column="LastEditTime"/>
+        <result property="viewCount" column="ViewCount"/>
+        <result property="replyCount" column="ReplyCount"/>
+        <result property="likeCount" column="LikeCount"/>
+        <result property="attachments" column="Attachments"/>
+        <result property="status" column="Status"/>
+        <result property="userProfile" column="userProfile"/> <!-- 添加 userProfile 的映射 -->
+    </resultMap>
+
+    <select id="selectAll" resultMap="CommentResultMap">
+        SELECT
+        c.*,
+        COALESCE(u.user_profile, a.Admin_profile) as userProfile
+        FROM
+        `comment` c
+        LEFT JOIN
+        `user` u ON c.User_id = u.user_id
+        LEFT JOIN
+        `admin` a ON c.User_id = a.Admin_id
+        <where>
+            <!-- 检查 Post_id 不为 null 且不为空字符串 -->
+            <if test="postId != null and postId.trim() != ''">
+                c.Post_id LIKE CONCAT('%', TRIM(#{postId}), '%')
+            </if>
+            <!-- 检查 Title 不为 null 且不为空字符串 -->
+            <if test="title != null and title.trim() != ''">
+                AND c.Title LIKE CONCAT('%', TRIM(#{title}), '%')
+            </if>
+            <!-- 检查 Content 不为 null 且不为空字符串 -->
+            <if test="content != null and content.trim() != ''">
+                AND c.Content LIKE CONCAT('%', TRIM(#{content}), '%')
+            </if>
+        </where>
+        ORDER BY c.Post_id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.example.entity.Comment">
+        insert into comment (Post_id, Title, Content, User_id, User_name, CreateTime, LastEditTime, ViewCount, ReplyCount, LikeCount, Attachments, Status,Role)
+        values (
+        #{postId},
+        #{title},
+        #{content},
+        #{userId},
+        #{userName},
+        <choose>
+            <when test="createTime != null">
+                #{createTime}
+            </when>
+            <otherwise>
+                NOW()
+            </otherwise>
+        </choose>,
+        -- 最后编辑时间固定为当前时间
+        NOW(),
+        -- 三个 count 默认为 0
+        <choose>
+            <when test="viewCount != null">
+                #{viewCount}
+            </when>
+            <otherwise>
+                0
+            </otherwise>
+        </choose>,
+        <choose>
+            <when test="replyCount != null">
+                #{replyCount}
+            </when>
+            <otherwise>
+                0
+            </otherwise>
+        </choose>,
+        <choose>
+            <when test="likeCount != null">
+                #{likeCount}
+            </when>
+            <otherwise>
+                0
+            </otherwise>
+        </choose>,
+        <choose>
+            <when test="attachments != null and attachments != ''">
+                #{attachments}
+            </when>
+            <otherwise>
+                ''
+            </otherwise>
+        </choose>,
+        <choose>
+            <when test="status != null and status != ''">
+                #{status}
+            </when>
+            <otherwise>
+                '待审核'
+            </otherwise>
+        </choose>
+        ,#{role}
+        )
+
+    </insert>
+
+    <update id="update">
+        update comment
+        set
+        Title = #{title},
+        Content = #{content},
+        User_id = #{userId},
+        User_name = #{userName},
+        LastEditTime = NOW(),
+        ViewCount = #{viewCount},
+        ReplyCount = #{replyCount},
+        LikeCount = #{likeCount},
+        Attachments =
+        <choose>
+            <when test="attachments != null and attachments != ''">
+                #{attachments}
+            </when>
+            <otherwise>
+                ''
+            </otherwise>
+        </choose>,
+        Status ='待审核'
+        where Post_id = #{postId}
+    </update>
+    <update id="updateById">
+        update comment
+        set
+        Title = #{title},
+        Content = #{content},
+        LastEditTime = NOW(),
+        Attachments =
+        <choose>
+            <when test="attachments != null and attachments != ''">
+                #{attachments}
+            </when>
+            <otherwise>
+                ''
+            </otherwise>
+        </choose>,
+        Status ='待审核'
+        where Post_id = #{postId}
+    </update>
+
+    <select id="selectAllY" resultMap="CommentResultMap">
+        SELECT
+        c.*,
+        COALESCE(u.user_profile, a.Admin_profile) as userProfile
+        FROM
+        `comment` c
+        LEFT JOIN
+        `user` u ON c.User_id = u.user_id
+        LEFT JOIN
+        `admin` a ON c.User_id = a.Admin_id
+        <where>
+            <!-- 检查 Post_id 不为 null 且不为空字符串 -->
+            <if test="postId != null and postId.trim() != ''">
+                c.Post_id LIKE CONCAT('%', TRIM(#{postId}), '%')
+            </if>
+            <!-- 检查 Title 不为 null 且不为空字符串 -->
+            <if test="title != null and title.trim() != ''">
+                AND c.Title LIKE CONCAT('%', TRIM(#{title}), '%')
+            </if>
+            <!-- 检查 Content 不为 null 且不为空字符串 -->
+            <if test="content != null and content.trim() != ''">
+                AND c.Content LIKE CONCAT('%', TRIM(#{content}), '%')
+            </if>
+            AND c.Status ='已审核'
+        </where>
+        ORDER BY c.Post_id DESC
+    </select>
+
+</mapper>

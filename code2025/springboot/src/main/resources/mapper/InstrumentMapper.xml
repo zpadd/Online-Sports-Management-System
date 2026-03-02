@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.InstrumentMapper">
+    <!-- 定义 resultMap -->
+    <resultMap id="InstrumentResultMap" type="com.example.entity.Instrument">
+        <!-- 主键映射 -->
+        <id property="instrumentId" column="instrument_id"/>
+        <!-- 普通字段映射 -->
+        <result property="instrumentName" column="instrument_name"/>
+        <result property="instrumentType" column="instrument_type"/>
+        <result property="instrumentDescrip" column="instrument_descrip"/>
+        <result property="instrumentContent" column="instrument_content"/>
+        <result property="Status" column="status"/>
+        <result property="rentalFee" column="rentalFee"/>
+        <result property="instrumentPhoto" column="instrument_photo"/>
+        <result property="instrumentNum" column="instrument_num"/> <!-- 新增字段映射 -->
+        <result property="instrumentNumI" column="instrument_numI"/> <!-- 新增字段映射 -->
+        <result property="instrumentLocation" column="instrument_location"/> <!-- 新增字段映射 -->
+    </resultMap>
+
+    <!-- 查询所有乐器，支持条件查询 -->
+    <select id="selectAll" resultMap="InstrumentResultMap">
+        SELECT * FROM `instrument`
+        <where>
+            <!-- 检查 instrumentName 不为 null 且不为空字符串 -->
+            <if test="instrumentName != null and instrumentName != ''">
+                instrument_name LIKE CONCAT('%', #{instrumentName}, '%')
+            </if>
+            <!-- 检查 instrumentType 不为 null 且不为空字符串 -->
+            <if test="instrumentType != null and instrumentType != ''">
+                AND instrument_type LIKE CONCAT('%', #{instrumentType}, '%')
+            </if>
+            <!-- 检查 instrumentDescrip 不为 null 且不为空字符串 -->
+            <if test="instrumentDescrip != null and instrumentDescrip != ''">
+                AND instrument_descrip LIKE CONCAT('%', #{instrumentDescrip}, '%')
+            </if>
+            <!-- 检查 Status 不为 null 且不为空字符串 -->
+            <if test="Status != null and Status != ''">
+                AND status LIKE CONCAT('%', #{Status}, '%')
+            </if>
+            <!-- 检查 rentalFee 不为 null 且不为空字符串 -->
+            <if test="rentalFee != null and rentalFee != ''">
+                AND rental_fee LIKE CONCAT('%', #{rentalFee}, '%')
+            </if>
+            <!-- 检查 instrumentPhoto 不为 null 且不为空字符串 -->
+            <if test="instrumentPhoto != null and instrumentPhoto != ''">
+                AND instrument_photo LIKE CONCAT('%', #{instrumentPhoto}, '%')
+            </if>
+            <!-- 检查 instrumentNum 不为 null 且不为空字符串 --> <!-- 新增条件 -->
+            <if test="instrumentNum != null and instrumentNum != ''">
+                AND instrument_num = #{instrumentNum}
+            </if>
+        </where>
+        ORDER BY instrument_id DESC
+    </select>
+
+    <!-- 插入乐器信息 -->
+    <insert id="insert" parameterType="com.example.entity.Instrument">
+        INSERT INTO `instrument` (instrument_name, instrument_type, instrument_descrip,instrument_content, status, rentalFee, instrument_photo, instrument_num,instrument_location) <!-- 新增字段到插入列中 -->
+        VALUES (#{instrumentName}, #{instrumentType}, #{instrumentDescrip}, #{instrumentContent},'可租赁', #{rentalFee}, #{instrumentPhoto}, #{instrumentNum},#{instrumentLocation}) <!-- 新增字段对应的值 -->
+    </insert>
+
+    <!-- 根据 instrumentId 更新乐器信息 -->
+    <update id="updateById" parameterType="com.example.entity.Instrument">
+        UPDATE `instrument`
+        SET
+        instrument_name = #{instrumentName},
+        instrument_type = #{instrumentType},
+        instrument_descrip = #{instrumentDescrip},
+        instrument_content=#{instrumentContent},
+        status = #{Status},
+        rentalFee = #{rentalFee},
+        instrument_photo = #{instrumentPhoto},
+        instrument_num = #{instrumentNum}, <!-- 新增字段的更新 -->
+        instrument_location = #{instrumentLocation}
+        WHERE instrument_id = #{instrumentId}
+    </update>
+
+    <update id="update" parameterType="com.example.entity.Instrument">
+        update `instrument`
+        set instrument_name = #{instrumentName},
+        instrument_type = #{instrumentType},
+        instrument_descrip = #{instrumentDescrip},
+        instrument_content=#{instrumentContent},
+        status = #{Status},
+        rentalFee = #{rentalFee},
+        instrument_photo = #{instrumentPhoto},
+        instrument_num = #{instrumentNum},<!-- 新增字段的更新 -->
+        instrument_location = #{instrumentLocation}
+        where instrument_id = #{instrumentId}
+    </update>
+</mapper>

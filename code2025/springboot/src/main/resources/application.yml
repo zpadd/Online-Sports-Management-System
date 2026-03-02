@@ -1,0 +1,17 @@
+server:
+  port: 9999
+#数据库配置
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: 'root'
+    url: jdbc:mysql://localhost:3306/app?useUnicode=true&characterEncoding=utf-8&allowMultiQueries=true&useSSL=false&serverTimezone=GMT%2b8&allowPublicKeyRetrieval=true
+#配置mybaris实体和xml映射
+mybatis:
+  ##映射xml
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    ##配置日志,在控制台打印sql语句
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true # category_id => categoryId ,将数据库下划线形式=》java驼峰形式

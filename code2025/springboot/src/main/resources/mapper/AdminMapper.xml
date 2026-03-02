@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.AdminMapper">
+
+    <!-- 定义 resultMap -->
+    <resultMap id="AdminResultMap" type="com.example.entity.Admin">
+        <!-- 主键映射 -->
+        <id property="adminId" column="Admin_id"/>
+        <!-- 普通字段映射 -->
+        <result property="adminName" column="Admin_name"/>
+        <result property="adminPassword" column="Admin_password"/>
+        <result property="adminTel" column="Admin_tel"/>
+        <result property="adminEmail" column="Admin_email"/>
+        <result property="adminProfile" column="Admin_profile"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="AdminResultMap">
+        SELECT *
+        FROM `admin`
+        <where>
+            <!-- 检查 Admin_id 不为 null 且不为空字符串 -->
+            <if test="adminId != null and adminId.trim() != ''">
+                Admin_id LIKE CONCAT('%', TRIM(#{adminId}), '%')
+            </if>
+            <!-- 检查 Admin_name 不为 null 且不为空字符串 -->
+            <if test="adminName != null and adminName.trim() != ''">
+                AND Admin_name LIKE CONCAT('%', TRIM(#{adminName}), '%')
+            </if>
+            <!-- 检查 ids 不为 null 且集合不为空 -->
+            <if test="ids != null and ids.toString().trim() != ''">
+                AND Admin_id IN
+                <foreach collection="ids.toString().split(',')" open="(" close=")" separator="," item="adminId">
+                    #{adminId}
+                </foreach>
+            </if>
+        </where>
+        ORDER BY Admin_id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.example.entity.Admin">
+        insert into admin (Admin_id, Admin_name, Admin_password, Admin_tel, Admin_email, Admin_profile)
+        values (
+        #{adminId},
+        #{adminName},
+        <choose>
+            <when test="adminPassword != null and adminPassword != ''">
+                #{adminPassword}
+            </when>
+            <otherwise>
+                '123456'
+            </otherwise>
+        </choose>,
+        #{adminTel},
+        #{adminEmail},
+        <choose>
+            <when test="adminProfile == null or adminProfile == ''">
+                'http://localhost:9999/files/download/默认头像.png'
+            </when>
+            <otherwise>
+                #{adminProfile}
+            </otherwise>
+        </choose>
+        )
+    </insert>
+
+    <update id="updateById">
+        update admin
+        set Admin_id = #{adminId},
+        Admin_name = #{adminName},
+        Admin_password = '123456',
+        Admin_tel = #{adminTel},
+        Admin_email = #{adminEmail},
+        Admin_profile =
+        <choose>
+            <when test="adminProfile == null or adminProfile == ''">
+                'http://localhost:9999/files/download/默认头像.png'
+            </when>
+            <otherwise>
+                #{adminProfile}
+            </otherwise>
+        </choose>
+        where Admin_id = #{adminId}
+    </update>
+
+</mapper>

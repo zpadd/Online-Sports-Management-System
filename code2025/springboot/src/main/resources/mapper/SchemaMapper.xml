@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.SchemaMapper">
+
+    <!-- 定义 resultMap -->
+    <resultMap id="SchemaResultMap" type="com.example.entity.Schema">
+        <!-- 主键映射 -->
+        <id property="id" column="id"/>
+        <!-- 普通字段映射 -->
+        <result property="blogId" column="blog_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="userProfile" column="user_profile"/>
+        <result property="content" column="content"/>
+        <result property="createTime" column="create_time"/>
+        <result property="is_delete" column="is_delete"/>
+        <result property="parentId" column="parent_id"/>
+            <result property="rootparentId" column="root_parent_id"/>
+        <result property="likeNum" column="like_num"/>
+    </resultMap>
+
+    <!-- 插入一条评论记录 -->
+    <insert id="addComment" parameterType="com.example.entity.Schema">
+        INSERT INTO `schema` (
+         blog_id, user_id, user_name,user_profile,content, create_time, is_delete, like_num
+        ) VALUES (
+        #{blogId},
+        #{userId},
+        #{userName},
+        #{userProfile},
+        #{content},
+        NOW(),
+        <choose>
+            <when test="is_delete != null and is_delete != ''">
+                #{is_delete}
+            </when>
+            <otherwise>
+                'no'
+            </otherwise>
+        </choose>,
+        <choose>
+            <when test="likeNum != null and likeNum != ''">
+                #{likeNum}
+            </when>
+            <otherwise>
+                '0'
+            </otherwise>
+        </choose>
+        )
+    </insert>
+
+    <!-- 新增查询方法的 SQL 语句 -->
+    <select id="findByPostId" resultType="com.example.entity.Schema">
+        SELECT *
+        FROM `schema`
+        WHERE blog_id = #{postId}
+          AND (parent_id IS NULL OR parent_id = '')
+          AND (root_parent_id IS NULL OR root_parent_id = '')
+          AND is_delete='no'
+    </select>
+
+    <!-- 新增统计方法的 SQL 语句 -->
+    <select id="countByPostId" resultType="long">
+        SELECT COUNT(*)
+        FROM `schema`
+        WHERE blog_id = #{postId}
+          AND (parent_id IS NULL OR parent_id = '')
+          AND (root_parent_id IS NULL OR root_parent_id = '')
+          AND is_delete='no'
+    </select>
+
+    <select id="getChildrenComments" resultType="com.example.entity.Schema">
+        <!-- 根据 rootparentId 查询子评论的 SQL 语句 -->
+        SELECT * FROM `schema` WHERE root_parent_id = #{id} AND is_delete='no'
+    </select>
+
+    <insert id="addReply" parameterType="com.example.entity.Schema">
+        INSERT INTO `schema`
+        (content, blog_id, user_id, user_name, user_profile, create_time,  parent_id, root_parent_id)
+        VALUES
+            (#{content}, #{blogId}, #{userId}, #{userName}, #{userProfile}, NOW(), #{parentId}, #{rootParentId})
+    </insert>
+
+    <update id="deleteById" parameterType="java.lang.Long">
+        UPDATE `schema`
+        SET is_delete='yes'
+        WHERE id = #{id}
+    </update>
+</mapper>

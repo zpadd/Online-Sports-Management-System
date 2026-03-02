@@ -1,0 +1,32 @@
+*{
+    box-sizing: border-box;
+}
+
+body{
+    margin: 0;
+    padding: 0;
+    color: #333;
+    font-size: 14px;
+}
+
+a{
+    text-decoration: none;
+}
+
+.card{
+    background-color: white;
+    padding:10px;
+    border-radius: 5px;
+    box-shadow: 0 0 8px rgba(0,0,0,.12);
+}
+.card-1{
+    width: 60%;
+    height: fit-content;
+    background-color: white;
+    padding:10px;
+    border-radius: 6px;
+    margin-left: 25%;
+    font-size: 15px;
+    margin-top: 40px;
+    box-shadow: 0 0 8px rgba(0,0,0,.12);
+}

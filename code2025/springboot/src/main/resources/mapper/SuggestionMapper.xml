@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.SuggestionMapper">
+
+    <!-- 定义 resultMap -->
+    <resultMap id="SuggestionResultMap" type="com.example.entity.Suggestion">
+        <!-- 主键映射 -->
+        <id property="suggestionId" column="suggestionId"/>
+        <!-- 普通字段映射 -->
+        <result property="userId" column="userId"/>
+        <result property="problem" column="problem"/>
+        <result property="suggestion" column="suggestion"/>
+        <result property="sendTime" column="sendTime"/>
+        <result property="replyId" column="replyId"/>
+        <result property="replyName" column="replyName"/>
+        <result property="replyContent" column="replyContent"/>
+        <result property="replyTime" column="replyTime"/>
+        <result property="replyStatus" column="replyStatus"/>
+    </resultMap>
+
+    <!-- 查询所有建议，支持条件查询 -->
+    <select id="selectAll" resultMap="SuggestionResultMap">
+        SELECT * FROM `suggestion`
+        <where>
+            <!-- 检查 SuggestionId 不为 null 且不为空字符串 -->
+            <if test="suggestionId != null and suggestionId != ''">
+                suggestionId LIKE CONCAT('%', #{suggestionId}, '%')
+            </if>
+            <!-- 检查 UserId 不为 null 且不为空字符串 -->
+            <if test="userId != null and userId != ''">
+                AND userId LIKE CONCAT('%', #{userId}, '%')
+            </if>
+            <!-- 检查 Problem 不为 null 且不为空字符串 -->
+            <if test="problem != null and problem != ''">
+                AND problem LIKE CONCAT('%', #{problem}, '%')
+            </if>
+            <!-- 检查 Suggestion 不为 null 且不为空字符串 -->
+            <if test="suggestion != null and suggestion != ''">
+                AND suggestion LIKE CONCAT('%', #{suggestion}, '%')
+            </if>
+            <!-- 检查 SendTime 不为 null 且不为空字符串 -->
+            <if test="sendTime != null and sendTime != ''">
+                AND sendTime LIKE CONCAT('%', #{sendTime}, '%')
+            </if>
+            <!-- 检查 ReplyName 不为 null 且不为空字符串 -->
+            <if test="replyName != null and replyName != ''">
+                AND replyName LIKE CONCAT('%', #{replyName}, '%')
+            </if>
+            <!-- 检查 ReplyContent 不为 null 且不为空字符串 -->
+            <if test="replyContent != null and replyContent != ''">
+                AND replyContent LIKE CONCAT('%', #{replyContent}, '%')
+            </if>
+            <!-- 检查 ReplyTime 不为 null 且不为空字符串 -->
+            <if test="replyTime != null and replyTime != ''">
+                AND replyTime LIKE CONCAT('%', #{replyTime}, '%')
+            </if>
+            <!-- 检查 ReplyStatus 不为 null 且不为空字符串 -->
+            <if test="replyStatus != null and replyStatus != ''">
+                AND replyStatus LIKE CONCAT('%', #{replyStatus}, '%')
+            </if>
+        </where>
+        ORDER BY suggestionId DESC
+    </select>
+
+    <!-- 插入建议信息 -->
+    <insert id="insert" parameterType="com.example.entity.Suggestion">
+        INSERT INTO `suggestion` (userId, problem, suggestion, sendTime, replyStatus)
+        VALUES (#{userId}, #{problem}, #{suggestion}, NOW(), 'no')
+    </insert>
+
+    <!-- 根据 id 更新建议信息 -->
+    <update id="updateById" parameterType="com.example.entity.Suggestion">
+        UPDATE `suggestion`
+        SET
+            replyId=#{replyId},
+            replyName = #{replyName},
+            replyContent = #{replyContent},
+            replyTime = NOW(),
+            replyStatus = 'yes'
+        WHERE suggestionId = #{suggestionId}
+    </update>
+
+    <update id="update" parameterType="com.example.entity.Suggestion">
+        UPDATE `suggestion`
+        SET
+            replyId=#{replyId},
+            replyName = #{replyName},
+            replyContent = #{replyContent},
+            replyTime = NOW(),
+            replyStatus = 'yes'
+        WHERE suggestionId = #{suggestionId}
+    </update>
+
+</mapper>
